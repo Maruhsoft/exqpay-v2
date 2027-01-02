@@ -33,4 +33,9 @@ jobs:
 workflows:
   exqpay-php:
     jobs:
-      - php-quality
+      - php-quality:
+          filters:
+            branches:
+              only:
+                - main
+                - feat/exqpay-platform
