@@ -2,6 +2,7 @@
 .env.*
 !.env.example
 /vendor/
+/var/private/
 /node_modules/
 /storage/private/*
 !/storage/private/.gitkeep

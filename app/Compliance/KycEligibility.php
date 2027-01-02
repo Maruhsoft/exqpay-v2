@@ -29,19 +29,17 @@ final class KycEligibility
 
     public function assertCustomerEligible(int $customerId, string $action): void
     {
-        if (!$this->required) {
-            return;
-        }
         if ($customerId < 1 || trim($action) === '') {
             throw new RuntimeException('A valid customer and action are required.');
         }
 
-        $query = $this->db->prepare('SELECT status, kyc_status, kyc_level FROM customers WHERE id=:id LIMIT 1');
+        $query = $this->db->prepare('SELECT status, kyc_status, kyc_level FROM customers WHERE id=:id LIMIT 1 FOR UPDATE');
         $query->execute(['id' => $customerId]);
         $customer = $query->fetch(PDO::FETCH_ASSOC);
         if (!is_array($customer) || $customer['status'] !== 'active') {
             throw new RuntimeException('Customer account is not eligible.');
         }
+        if (!$this->required) return;
         if ($customer['kyc_status'] !== 'approved'
             || !isset(self::LEVELS[$customer['kyc_level']])
             || self::LEVELS[$customer['kyc_level']] < self::LEVELS[$this->minimumLevel]) {

@@ -27,7 +27,7 @@ final class BankAccountWhitelist
              FROM customer_bank_accounts
              WHERE id=:bank_id AND customer_id=:customer_id AND currency_code=:currency
                AND is_active=1 AND ownership_status='verified' AND whitelist_status='whitelisted'
-             LIMIT 1"
+             LIMIT 1 FOR UPDATE"
         );
         $query->execute(['bank_id' => $bankAccountId, 'customer_id' => $customerId, 'currency' => $currency]);
         $account = $query->fetch(PDO::FETCH_ASSOC);
